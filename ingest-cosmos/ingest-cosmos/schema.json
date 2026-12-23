@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "umum": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "device_id",
+        "msg_id",
+        "ts",
+        "ts_sync",
+        "uptime_ms",
+        "fw_version",
+        "mode",
+        "synthetic"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "device_id": {
+          "type": "string"
+        },
+        "msg_id": {
+          "type": "string"
+        },
+        "ts": {
+          "type": "string"
+        },
+        "ts_sync": {
+          "type": "boolean"
+        },
+        "uptime_ms": {
+          "type": "integer"
+        },
+        "fw_version": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "synthetic": {
+          "type": "boolean"
+        }
+      }
+    },
+    "telemetry_inference": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/umum"
+        }
+      ],
+      "required": [
+        "model_id",
+        "tugas",
+        "label",
+        "skor",
+        "latensi_inferensi_us"
+      ],
+      "properties": {
+        "model_id": {
+          "type": "string"
+        },
+        "model_sha256": {
+          "type": "string"
+        },
+        "tugas": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "label_idx": {
+          "type": "integer"
+        },
+        "skor": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "latensi_inferensi_us": {
+          "type": "integer"
+        },
+        "sumber_cuplikan": {
+          "type": "string"
+        }
+      }
+    },
+    "telemetry_raw": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/umum"
+        }
+      ],
+      "required": [
+        "kanal",
+        "nilai_adc",
+        "nilai_satuan",
+        "resistansi_kohm"
+      ],
+      "properties": {
+        "kanal": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "nilai_adc": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "nilai_satuan": {
+          "type": "string"
+        },
+        "resistansi_kohm": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "suhu_c": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "kelembapan_rh": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "telemetry_health": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/umum"
+        }
+      ],
+      "required": [
+        "heap_bebas_byte",
+        "rssi_dbm",
+        "reconnect_count",
+        "publish_gagal_count",
+        "reset_reason",
+        "slot_aktif"
+      ],
+      "properties": {
+        "heap_bebas_byte": {
+          "type": "integer"
+        },
+        "rssi_dbm": {
+          "type": "integer"
+        },
+        "reconnect_count": {
+          "type": "integer"
+        },
+        "publish_gagal_count": {
+          "type": "integer"
+        },
+        "reset_reason": {
+          "type": "string"
+        },
+        "slot_aktif": {
+          "type": "string"
+        }
+      }
+    },
+    "event_alarm": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/umum"
+        }
+      ],
+      "required": [
+        "jenis",
+        "tingkat",
+        "nilai_pemicu",
+        "ambang",
+        "pesan"
+      ],
+      "properties": {
+        "jenis": {
+          "type": "string"
+        },
+        "tingkat": {
+          "enum": [
+            "info",
+            "peringatan",
+            "kritis"
+          ]
+        },
+        "nilai_pemicu": {
+          "type": "number"
+        },
+        "ambang": {
+          "type": "number"
+        },
+        "pesan": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "state_online": {
+      "type": "object"
+    },
+    "ota_status": {
+      "type": "object"
+    },
+    "ota_ack": {
+      "type": "object"
+    }
+  }
+}

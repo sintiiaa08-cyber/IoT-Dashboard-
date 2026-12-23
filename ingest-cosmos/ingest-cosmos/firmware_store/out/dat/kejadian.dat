@@ -1,0 +1,3 @@
+# epoch	device	jenis_pesan	tingkat
+1797825606	esp32-enose-01	ota_status	-
+1797825606	esp32-enose-01	state_online	-

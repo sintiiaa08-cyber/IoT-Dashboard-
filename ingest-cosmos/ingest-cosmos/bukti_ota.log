@@ -1,0 +1,17 @@
+2026-12-20T23:20:57.566Z  BUKTI SERVER OTA terhadap kontrak_ota_v1.0 (perangkat tiruan berformat kontrak)
+2026-12-20T23:20:57.571Z    [OK] registri: SHA256 salah ditolak, nama versi berbahaya ditolak, berkas kosong ditolak, versi ganda ditolak (409)
+2026-12-20T23:21:00.212Z    [OK] ota/offer sesuai kontrak (chunk_size_byte 2048, chunk_count 49, fw_sha256, fw_version_code integer, ts UTC)
+2026-12-20T23:21:00.213Z    [OK] 49 potongan ota/chunk sesuai kontrak (seq, total, data base64, chunk_sha256), muatan terbesar < 4096 B; SHA-256 hasil rakitan sama dengan manifes (071756474ac2fb63…)
+2026-12-20T23:21:00.213Z    [OK] kendali laju kontrak: jeda minimum 50 ms, laju rata-rata 18.7 pesan/detik (batas 20)
+2026-12-20T23:21:00.213Z    [OK] potongan nomor 4 sengaja hilang di jaringan, server mengirim ulang otomatis setelah timeout
+2026-12-20T23:21:00.214Z    [OK] urutan keadaan perangkat DOWNLOADING, VERIFYING, READY_TO_BOOT, REBOOTING, SELF_TEST tidak mengakhiri kampanye; CONFIRMED -> status "selesai"
+2026-12-20T23:21:00.344Z    [OK] CONFIRMED dengan alasan rollback_selesai dihitung "rollback", bukan sukses
+2026-12-20T23:21:00.351Z    [OK] ROLLED_BACK (self_test_gagal) -> kampanye "rollback" dengan alasan "self_test_gagal"
+2026-12-20T23:21:00.355Z    [OK] FAILED (hash_tidak_cocok) -> kampanye "gagal" tercatat dengan alasan "hash_tidak_cocok"
+2026-12-20T23:21:00.533Z    [OK] ack dengan chunk_hash_cocok=false -> potongan dikirim ulang, unduhan tetap lengkap
+2026-12-20T23:21:00.948Z    [OK] perangkat diam (tanpa ack): server berhenti di 3 potongan (jendela = 3), tidak membanjiri perangkat
+2026-12-20T23:21:01.135Z    [OK] kampanye gagal tercatat: status "gagal", keterangan "potongan 0 tidak di-ack setelah 2 kali kirim ulang"
+2026-12-20T23:21:01.142Z    [OK] kampanye berjalan tanpa kabar > 15 menit terdeteksi "mandek" oleh dashboard (status berjalan, updated_ms lama)
+2026-12-20T23:21:01.142Z    [OK] pesan OTA rusak atau untuk kampanye tak dikenal diabaikan tanpa galat
+2026-12-20T23:21:01.179Z    [OK] API HTTP: unggah firmware (201), versi ganda (409), versi tak dikenal (404), JSON rusak (400), luncurkan kampanye (201), dashboard memuat registri dan kampanye
+2026-12-20T23:21:01.180Z  KESIMPULAN: SEMUA ASERSI LULUS (perangkat tiruan berformat kontrak; I3 dan I4 tetap butuh ESP32 asli)

@@ -1,0 +1,81 @@
+{
+  "dibuat": "2026-12-21T02:39:36.850Z",
+  "saringan": {
+    "sintetis": false,
+    "mode": null,
+    "dari": "2026-12-21T01:41:30.270Z",
+    "sampai": null
+  },
+  "siklus": {
+    "otomatis": true,
+    "celah_menit": 10
+  },
+  "kueri": {
+    "telemetri": {
+      "query": "SELECT * FROM c WHERE c.synthetic = @sint AND c.diterima_pada >= @dari",
+      "parameters": [
+        {
+          "name": "@sint",
+          "value": false
+        },
+        {
+          "name": "@dari",
+          "value": "2026-12-21T01:41:30.270Z"
+        }
+      ]
+    },
+    "kejadian": {
+      "query": "SELECT * FROM c WHERE c.synthetic = @sint AND c.diterima_pada >= @dari",
+      "parameters": [
+        {
+          "name": "@sint",
+          "value": false
+        },
+        {
+          "name": "@dari",
+          "value": "2026-12-21T01:41:30.270Z"
+        }
+      ]
+    },
+    "surat_mati": {
+      "query": "SELECT * FROM c WHERE c.diterima_pada >= @dari",
+      "parameters": [
+        {
+          "name": "@dari",
+          "value": "2026-12-21T01:41:30.270Z"
+        }
+      ]
+    },
+    "duplikat": {
+      "query": "SELECT * FROM c WHERE c.diterima_pada >= @dari",
+      "parameters": [
+        {
+          "name": "@dari",
+          "value": "2026-12-21T01:41:30.270Z"
+        }
+      ]
+    }
+  },
+  "berkas": {
+    "telemetri": {
+      "baris": 555,
+      "sha256": "8ce564fdcc72f35cd9e1e09f6b852948e11b084e992d310d44cafddc5d4f22f2"
+    },
+    "kejadian": {
+      "baris": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "surat_mati": {
+      "baris": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "duplikat": {
+      "baris": 142,
+      "sha256": "c89b27a9e26be4480a686371110ad51690dd4b5ef2afa3050d632fe7827aa8b9"
+    }
+  },
+  "tanpa_synthetic": {
+    "telemetri": 0,
+    "kejadian": 0
+  }
+}

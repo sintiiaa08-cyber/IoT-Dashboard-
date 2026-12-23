@@ -1,0 +1,13 @@
+{
+  "kelas": "5C",
+  "judul": "Laporan Telemetri E-Nose",
+  "kontrak": "1.0",
+  "sintetis": false,
+  "mode": null,
+  "dari": null,
+  "sampai": null,
+  "nama_gas": ["etilena", "metana"],
+  "satuan": "ppm",
+  "persentil": 95,
+  "celah_detik": 30
+}

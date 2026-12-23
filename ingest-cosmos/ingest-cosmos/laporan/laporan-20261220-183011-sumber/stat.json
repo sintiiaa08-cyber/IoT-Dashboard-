@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "kelas": "5C",
+    "judul": "Laporan Telemetri E-Nose",
+    "kontrak": "1.0",
+    "waktu_bangkit": "2026-12-20T18:30:07Z",
+    "label_data": "DATA NYATA (synthetic = false)",
+    "peringatan": "Hanya data dengan synthetic = false. Data sintetis dikecualikan.",
+    "filter_synthetic": "false (hanya nyata)",
+    "filter_mode": "semua mode",
+    "jendela": "tanpa batas bawah s.d. tanpa batas atas",
+    "mode_ditemukan": "live",
+    "tanpa_synthetic_telemetri": 0,
+    "tanpa_synthetic_kejadian": 1,
+    "baris_telemetri": 7,
+    "baris_kejadian": 2,
+    "baris_surat_mati": 4,
+    "baris_duplikat": 3,
+    "versi_node": "v26.15.1",
+    "versi_gnuplot": "gnuplot 6.0 patchlevel 5",
+    "versi_pdflatex": "MiKTeX-pdfTeX 4.23 (MiKTeX 25.12)",
+    "commit_git": "tidak terdeteksi",
+    "sha_telemetri": "630204ba5fc61f87 63d9a4df6557a565 bf53ffbe52d20303 3060846760e16894",
+    "sha_kejadian": "31df6e4b87e1d49d becbcce58e73feca e43b50463a0e8cc4 2b134e6e3a25e760",
+    "sha_surat_mati": "c3e1fb9a9ce4e306 15abdbefc986f27a 104ce1b89901bd6b b10df8604490b6df",
+    "sha_duplikat": "60dbc7873670a0db ae2d496d159b3a5c e0ecfa96f350837d 8c6d43e2e9a491d4",
+    "sha_kueri": "a0ceb440ea6b23cc a8dd8dd97a4b2363 f4f29585f9df4190 9b27285e0e590972",
+    "sha_config": "ff9c16a788afa896 3f0f43ef22a0f26f 17da12c855a49839 0afb0ffbaff68a1b",
+    "kelompok_terisi": 6,
+    "kelompok_total": 6,
+    "kelompok_kosong": "tidak ada"
+  },
+  "penerimaan": {
+    "diterima": 9,
+    "diterima_telemetri": 7,
+    "diterima_kejadian": 2,
+    "diterima_inferensi": 5,
+    "ditolak": 2,
+    "duplikat": 1,
+    "total_pesan": 12,
+    "persen_tolak": 18.181818181818183,
+    "persen_duplikat": 10,
+    "ditolak_tak_dikategorikan": 1,
+    "duplikat_tak_dikategorikan": 2
+  },
+  "penolakan": {
+    "jenis": 2,
+    "k_skema": {
+      "nama": "skema",
+      "jumlah": 1,
+      "persen": 50
+    },
+    "k_topik_tidak_dikenal": {
+      "nama": "topik_tidak_dikenal",
+      "jumlah": 1,
+      "persen": 50
+    }
+  },
+  "perangkat": {
+    "jumlah": 3,
+    "d_esp32_live_01": {
+      "nama": "esp32-live-01",
+      "diterima": 7,
+      "ditolak": 2,
+      "duplikat": 1,
+      "pertama": "2026-12-20T09:59:00Z",
+      "terakhir": "2026-12-20T10:02:00Z"
+    },
+    "d_esp32_live_02": {
+      "nama": "esp32-live-02",
+      "diterima": 1,
+      "ditolak": 0,
+      "duplikat": 0,
+      "pertama": "2026-12-20T10:05:00Z",
+      "terakhir": "2026-12-20T10:05:00Z"
+    },
+    "d_evil_input_etc_passwd_end_document_write": {
+      "nama": "evil\\input{/etc/passwd}}\\end{document}$\\write18{touch /tmp/pwned_m7}%#_^&~<>|\"",
+      "diterima": 1,
+      "ditolak": 0,
+      "duplikat": 0,
+      "pertama": "2026-12-20T10:06:00Z",
+      "terakhir": "2026-12-20T10:06:00Z"
+    }
+  },
+  "nilai": {
+    "jumlah_gas": 2,
+    "satuan": "ppm",
+    "g_etilena": {
+      "nama": "etilena",
+      "n": 5,
+      "rerata": 10,
+      "sd": 7.0710678118654755,
+      "min": -2,
+      "median": 12,
+      "maks": 16,
+      "negatif": 1
+    },
+    "g_metana": {
+      "nama": "metana",
+      "n": 4,
+      "rerata": 2.5,
+      "sd": 1.2909944487358056,
+      "min": 1,
+      "median": 2.5,
+      "maks": 4,
+      "negatif": 0
+    }
+  },
+  "latensi": {
+    "n": 5,
+    "min": 100,
+    "median": 300,
+    "persentil": 95,
+    "p": 480,
+    "maks": 500
+  },
+  "ketersediaan": {
+    "jeda_n": 4,
+    "jeda_median": 10,
+    "jeda_p": 52.499999999999986,
+    "jeda_maks": 60,
+    "celah_ambang": 30,
+    "celah_jumlah": 1,
+    "alarm_total": 1,
+    "alarm_info": 0,
+    "alarm_peringatan": 1,
+    "alarm_kritis": 0
+  },
+  "terisi": {
+    "penerimaan": true,
+    "penolakan": true,
+    "perangkat": true,
+    "nilai": true,
+    "latensi": true,
+    "ketersediaan": true
+  }
+}

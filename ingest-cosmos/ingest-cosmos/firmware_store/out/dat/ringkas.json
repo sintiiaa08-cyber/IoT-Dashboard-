@@ -1,0 +1,24 @@
+{
+  "baris": {
+    "telemetri": 73,
+    "kejadian": 2,
+    "surat_mati": 0,
+    "duplikat": 370
+  },
+  "telemetri_inferensi": 26,
+  "ditolak_sesuai": 0,
+  "ditolak_tak_dikategorikan": 0,
+  "duplikat_sesuai": 17,
+  "duplikat_tak_dikategorikan": 353,
+  "ada": {
+    "inferensi": true,
+    "penerimaan": true
+  },
+  "gas": [
+    "etilena",
+    "metana"
+  ],
+  "mode_ditemukan": [
+    "replay"
+  ]
+}

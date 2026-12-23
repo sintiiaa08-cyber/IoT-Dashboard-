@@ -1,0 +1,3 @@
+{ "name": "ingest-cosmos", "version": "1.0.0", "main": "ingest.js",
+  "scripts": { "test": "node test.js" },
+  "dependencies": { "@azure/cosmos": "^4", "ajv": "^8", "mqtt": "^5" } }

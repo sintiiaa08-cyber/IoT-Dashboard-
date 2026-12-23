@@ -1,0 +1,14 @@
+2026-12-20T20:40:15.334Z  BUKTI DEDUPLIKASI  run=mxwb8gkm  device=uji-dedup-01  (synthetic=true, mode=replay)
+2026-12-20T20:40:15.339Z  Tahap 1: sesi A tersambung, kirim pesan 1-10
+2026-12-20T20:40:19.081Z    terkirim: mxwb8gkm-001 .. mxwb8gkm-010
+2026-12-20T20:40:19.081Z  Tahap 2: sesi A DIPUTUS PAKSA (tanpa DISCONNECT, seperti WiFi mati atau crash)
+2026-12-20T20:40:21.085Z  Tahap 3: sesi B tersambung lagi, kirim ULANG pesan 5-10 dan pesan baru 11-15
+2026-12-20T20:40:24.610Z    terkirim: mxwb8gkm-005 .. mxwb8gkm-015 (11 pesan, 6 di antaranya kiriman ulang)
+2026-12-20T20:40:24.611Z  Tahap 4: menunggu penerima selesai memproses…
+2026-12-20T20:40:26.737Z  HASIL
+2026-12-20T20:40:26.737Z    dikirim total          : 21 pesan (10 + 11)
+2026-12-20T20:40:26.738Z    tersimpan di telemetri : 15 msg_id unik   (harapan 15)
+2026-12-20T20:40:26.738Z    tercatat duplikat      : 6           (harapan 6)
+2026-12-20T20:40:26.738Z    ada msg_id ganda di telemetri: tidak
+2026-12-20T20:40:26.738Z    msg_id tersimpan: mxwb8gkm-001, mxwb8gkm-002, mxwb8gkm-003, mxwb8gkm-004, mxwb8gkm-005, mxwb8gkm-006, mxwb8gkm-007, mxwb8gkm-008, mxwb8gkm-009, mxwb8gkm-010, mxwb8gkm-011, mxwb8gkm-012, mxwb8gkm-013, mxwb8gkm-014, mxwb8gkm-015
+2026-12-20T20:40:26.738Z  KESIMPULAN: LULUS, deduplikasi bekerja

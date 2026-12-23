@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "kelas": "5C",
+    "judul": "Laporan Telemetri E-Nose",
+    "kontrak": "1.0",
+    "waktu_bangkit": "2026-12-21T02:39:41Z",
+    "label_data": "DATA PAPAN MODE REPLAY (synthetic = false)",
+    "peringatan": "Data dikirim papan fisik, tetapi isinya cuplikan dataset yang diputar ulang (mode replay). Angka ini bukan akurasi mengenali gas nyata.",
+    "filter_synthetic": "false (hanya nyata)",
+    "filter_mode": "semua mode",
+    "jendela": "tanpa batas bawah s.d. tanpa batas atas",
+    "mode_ditemukan": "replay",
+    "tanpa_synthetic_telemetri": 0,
+    "tanpa_synthetic_kejadian": 0,
+    "baris_telemetri": 555,
+    "baris_kejadian": 0,
+    "baris_surat_mati": 0,
+    "baris_duplikat": 142,
+    "versi_node": "v26.15.1",
+    "versi_gnuplot": "gnuplot 6.0 patchlevel 5",
+    "versi_pdflatex": "MiKTeX-pdfTeX 4.23 (MiKTeX 25.12)",
+    "commit_git": "tidak terdeteksi",
+    "sha_telemetri": "8ce564fdcc72f35c d9e1e09f6b852948 e11b084e992d310d 44cafddc5d4f22f2",
+    "sha_kejadian": "e3b0c44298fc1c14 9afbf4c8996fb924 27ae41e4649b934c a495991b7852b855",
+    "sha_surat_mati": "e3b0c44298fc1c14 9afbf4c8996fb924 27ae41e4649b934c a495991b7852b855",
+    "sha_duplikat": "c89b27a9e26be448 0a686371110ad516 90dd4b5ef2afa305 0d632fe7827aa8b9",
+    "sha_kueri": "5f25f45b233a11f2 050b7d4068a9c8b6 ebc88578c3dbf748 b555b4803d0ab63a",
+    "sha_config": "ff9c16a788afa896 3f0f43ef22a0f26f 17da12c855a49839 0afb0ffbaff68a1b",
+    "kelompok_terisi": 6,
+    "kelompok_total": 6,
+    "kelompok_kosong": "tidak ada"
+  },
+  "penerimaan": {
+    "diterima": 555,
+    "diterima_telemetri": 555,
+    "diterima_kejadian": 0,
+    "diterima_inferensi": 470,
+    "ditolak": 0,
+    "duplikat": 24,
+    "total_pesan": 579,
+    "persen_tolak": 0,
+    "persen_duplikat": 4.145077720207254,
+    "ditolak_tak_dikategorikan": 0,
+    "duplikat_tak_dikategorikan": 118
+  },
+  "penolakan": {
+    "jenis": 0
+  },
+  "perangkat": {
+    "jumlah": 1,
+    "d_esp32_enose_01": {
+      "nama": "esp32-enose-01",
+      "diterima": 555,
+      "ditolak": 0,
+      "duplikat": 24,
+      "pertama": "2026-12-21T01:41:30Z",
+      "terakhir": "2026-12-21T02:39:35Z"
+    }
+  },
+  "nilai": {
+    "jumlah_gas": 2,
+    "satuan": "ppm",
+    "g_etilena": {
+      "nama": "etilena",
+      "n": 470,
+      "rerata": 5.784307234042555,
+      "sd": 5.752588312130478,
+      "min": -1.3329,
+      "median": 3.1296,
+      "maks": 19.2808,
+      "negatif": 59
+    },
+    "g_metana": {
+      "nama": "metana",
+      "n": 470,
+      "rerata": 56.08817425531913,
+      "sd": 75.74892195923893,
+      "min": -18.003,
+      "median": 14.3647,
+      "maks": 282.7654,
+      "negatif": 118
+    }
+  },
+  "latensi": {
+    "n": 470,
+    "min": 258,
+    "median": 259,
+    "persentil": 95,
+    "p": 261.54999999999995,
+    "maks": 463
+  },
+  "ketersediaan": {
+    "jeda_n": 469,
+    "jeda_median": 6,
+    "jeda_p": 7,
+    "jeda_maks": 323,
+    "celah_ambang": 30,
+    "celah_jumlah": 10,
+    "alarm_total": 0,
+    "alarm_info": 0,
+    "alarm_peringatan": 0,
+    "alarm_kritis": 0
+  },
+  "terisi": {
+    "penerimaan": true,
+    "penolakan": true,
+    "perangkat": true,
+    "nilai": true,
+    "latensi": true,
+    "ketersediaan": true
+  }
+}

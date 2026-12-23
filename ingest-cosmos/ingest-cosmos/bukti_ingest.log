@@ -1,0 +1,32 @@
+== PESAN VALID ==
+valid pertama      -> diterima
+kirim ulang (sama) -> duplikat
+msg_id baru        -> diterima
+
+== PENOLAKAN (disimpan di surat_mati) ==
+T-ING-01 json rusak         -> ditolak
+T-ING-02 medan wajib hilang -> ditolak
+T-ING-03 tipe salah         -> ditolak
+T-ING-04 versi skema salah  -> ditolak
+T-ING-05 topik tak dikenal  -> ditolak
+byte bukan UTF-8            -> ditolak
+
+== STATE (LWT) TANPA msg_id ==
+state_online -> diterima
+
+== COSMOS TIDAK TERJANGKAU ==
+pesan valid saat DB mati -> cadangan
+diputar ulang setelah DB pulih: 1 pesan
+
+== ISI surat_mati ==
+#1 [json_rusak] Expected property name or '}' in JSON at position 1 (line 1 column 2) | partisi=(tidak-diketahui)
+#2 [skema] data must have required property 'msg_id' | partisi=d1
+#3 [skema] data/skor must be array | partisi=d1
+#4 [skema] data/schema_version must be equal to constant | partisi=d1
+#5 [topik_tidak_dikenal] enose/d1/entah | partisi=(tidak-diketahui)
+#6 [json_rusak] The encoded data was not valid for encoding utf-8 | partisi=(tidak-diketahui)
+
+== penghitung == {"diterima":4,"ditolak":6,"duplikat":1}
+synthetic/mode tersimpan: [{"mode":"replay","synthetic":true},{"mode":"replay","synthetic":true},{"mode":"replay","synthetic":true}]
+
+SEMUA ASERSI LULUS

@@ -1,0 +1,4 @@
+bridge.env
+.env
+node_modules
+cadangan_pesan.jsonl

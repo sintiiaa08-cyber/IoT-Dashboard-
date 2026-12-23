@@ -1,0 +1,35 @@
+// Penerima MQTT -> validasi -> Cosmos DB. Jalankan: node subscriber.js
+const mqtt = require('mqtt');
+const { CosmosClient } = require('@azure/cosmos');
+const { muatEnv, butuh } = require('./konfig');
+const { buatPenerima } = require('./ingest');
+const schema = require('./schema.json');
+
+const env = muatEnv();
+butuh(env, ['COSMOS_ENDPOINT', 'COSMOS_KEY', 'COSMOS_DATABASE', 'MQTT_URL', 'MQTT_USER', 'MQTT_PASS']);
+
+const db = new CosmosClient({ endpoint: env.COSMOS_ENDPOINT, key: env.COSMOS_KEY }).database(env.COSMOS_DATABASE);
+const wadah = Object.fromEntries(['telemetri', 'kejadian', 'surat_mati', 'duplikat'].map((n) => [n, db.container(n)]));
+const penerima = buatPenerima({ wadah, schema });
+const topik = env.MQTT_TOPIK || 'enose/#';
+
+const client = mqtt.connect(env.MQTT_URL, {
+  username: env.MQTT_USER,
+  password: env.MQTT_PASS,
+  clientId: 'penerima-5c-' + Math.random().toString(16).slice(2, 8),
+});
+client.on('connect', () => {
+  console.log('Terhubung ke broker');
+  client.subscribe(topik, { qos: 1 }, (err) =>
+    console.log(err ? 'Gagal subscribe: ' + err.message : 'Mendengarkan topik: ' + topik));
+});
+client.on('error', (e) => console.error('MQTT error:', e.message));
+client.on('message', async (t, payload) => {
+  try {
+    const hasil = await penerima.terima(t, payload);
+    console.log(new Date().toLocaleTimeString('id-ID'), hasil.padEnd(9), t);
+  } catch (e) {
+    console.error('Galat tak terduga:', e.message);
+  }
+});
+setInterval(() => penerima.putarUlang().then((n) => n && console.log('Diputar ulang:', n)).catch(() => {}), 30000);

@@ -1,0 +1,122 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx,booktabs,array,xcolor,fancyhdr,float}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\definecolor{kotak}{RGB}{255,243,205}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\nilai{meta-judul}}
+\fancyhead[R]{Kelas \nilai{meta-kelas}}
+\fancyfoot[C]{\thepage}
+\input{out/nilai.tex}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries \nilai{meta-judul}\par}
+\vspace{4pt}
+Kelas \nilai{meta-kelas} --- dibangkitkan \nilai{meta-waktu-bangkit}
+\end{center}
+
+\fcolorbox{black}{kotak}{\parbox{0.95\linewidth}{\textbf{\nilai{meta-label-data}}\\ \nilai{meta-peringatan}}}
+
+\section{Ringkasan penerimaan}
+Seluruh angka dalam dokumen ini dibaca dari berkas \texttt{stat.json}, yang dihitung dari tabel hasil kueri SQL ke basis data.
+
+\begin{tabular}{@{}lr@{}}
+\toprule
+Ukuran & Jumlah \\
+\midrule
+Pesan diterima (telemetri dan kejadian) & \nilai{penerimaan-diterima} \\
+\quad telemetri & \nilai{penerimaan-diterima-telemetri} \\
+\quad kejadian & \nilai{penerimaan-diterima-kejadian} \\
+\quad di antaranya inferensi & \nilai{penerimaan-diterima-inferensi} \\
+Pesan ditolak & \nilai{penerimaan-ditolak} \\
+Pesan duplikat & \nilai{penerimaan-duplikat} \\
+Total pesan & \nilai{penerimaan-total-pesan} \\
+Persentase ditolak (\%) & \nilai{penerimaan-persen-tolak} \\
+Persentase duplikat (\%) & \nilai{penerimaan-persen-duplikat} \\
+Ditolak tanpa label synthetic (tidak ikut dihitung) & \nilai{penerimaan-ditolak-tak-dikategorikan} \\
+Duplikat yang asalnya tidak ada di populasi ini (tidak ikut dihitung) & \nilai{penerimaan-duplikat-tak-dikategorikan} \\
+\bottomrule
+\end{tabular}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{out/plots/penerimaan_jam.pdf}
+\caption{Jumlah pesan per jam, dari berkas penerimaan.dat.}
+\end{figure}
+
+\section{Penolakan pesan}
+Setiap pesan ditolak disimpan utuh beserta alasannya. Rekap menurut kode alasan:
+
+\input{out/tabel_penolakan.tex}
+
+\section{Perangkat}
+\input{out/tabel_perangkat.tex}
+
+\vspace{8pt}
+\input{out/tabel_perangkat_waktu.tex}
+
+\section{Nilai inferensi}
+Satuan nilai: \nilai{nilai-satuan}. Nilai negatif tidak dipotong dan dihitung apa adanya.
+
+{\small
+\input{out/tabel_nilai.tex}
+}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{out/plots/nilai_waktu.pdf}
+\caption{Nilai inferensi terhadap waktu, dari berkas inferensi.dat.}
+\end{figure}
+
+\section{Latensi inferensi}
+Jumlah sampel \nilai{latensi-n}; median \nilai{latensi-median} $\mu$s; persentil ke-\nilai{latensi-persentil} \nilai{latensi-p} $\mu$s; maksimum \nilai{latensi-maks} $\mu$s.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{out/plots/latensi.pdf}
+\caption{Sebaran latensi inferensi.}
+\end{figure}
+
+\section{Ketersediaan dan alarm}
+Jeda antar pesan inferensi per perangkat: median \nilai{ketersediaan-jeda-median} detik, persentil ke-\nilai{latensi-persentil} \nilai{ketersediaan-jeda-p} detik, maksimum \nilai{ketersediaan-jeda-maks} detik. Celah (jeda lebih dari \nilai{ketersediaan-celah-ambang} detik): \nilai{ketersediaan-celah-jumlah} kali.
+
+Alarm: total \nilai{ketersediaan-alarm-total} (info \nilai{ketersediaan-alarm-info}, peringatan \nilai{ketersediaan-alarm-peringatan}, kritis \nilai{ketersediaan-alarm-kritis}).
+
+\section{Keterbatasan}
+Angka pada laporan ini menggambarkan data yang tersimpan pada basis data dalam jendela waktu di bawah. Pesan yang tidak punya medan synthetic dilaporkan jumlahnya pada halaman metadata dan tidak dicampurkan ke populasi mana pun. Kelompok statistik yang kosong: \nilai{meta-kelompok-kosong}.
+
+\newpage
+\section*{Halaman metadata}
+\footnotesize
+\begin{tabular}{@{}p{4.2cm}p{10.5cm}@{}}
+\toprule
+Butir & Nilai \\
+\midrule
+Versi kontrak & \nilai{meta-kontrak} \\
+Waktu bangkit & \nilai{meta-waktu-bangkit} \\
+Filter synthetic & \nilai{meta-filter-synthetic} \\
+Filter mode & \nilai{meta-filter-mode} \\
+Jendela waktu & \nilai{meta-jendela} \\
+Mode ditemukan & \nilai{meta-mode-ditemukan} \\
+Dokumen tanpa medan synthetic & telemetri \nilai{meta-tanpa-synthetic-telemetri}, kejadian \nilai{meta-tanpa-synthetic-kejadian} \\
+Baris mentah & telemetri \nilai{meta-baris-telemetri}, kejadian \nilai{meta-baris-kejadian}, surat mati \nilai{meta-baris-surat-mati}, duplikat \nilai{meta-baris-duplikat} \\
+Kelompok statistik terisi & \nilai{meta-kelompok-terisi} dari \nilai{meta-kelompok-total} \\
+Versi Node / gnuplot / pdflatex & \nilai{meta-versi-node} / \nilai{meta-versi-gnuplot} / \nilai{meta-versi-pdflatex} \\
+Commit git & \nilai{meta-commit-git} \\
+Hash SHA stat.json & \texttt{\nilai{meta-sha-stat}} \\
+Hash SHA telemetri.jsonl & \texttt{\nilai{meta-sha-telemetri}} \\
+Hash SHA kejadian.jsonl & \texttt{\nilai{meta-sha-kejadian}} \\
+Hash SHA surat\_mati.jsonl & \texttt{\nilai{meta-sha-surat-mati}} \\
+Hash SHA duplikat.jsonl & \texttt{\nilai{meta-sha-duplikat}} \\
+Hash SHA kueri SQL & \texttt{\nilai{meta-sha-kueri}} \\
+Hash SHA konfigurasi & \texttt{\nilai{meta-sha-config}} \\
+\bottomrule
+\end{tabular}
+\end{document}

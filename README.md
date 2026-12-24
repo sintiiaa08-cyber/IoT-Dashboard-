@@ -2,7 +2,8 @@
 
 > **Alur ujung ke ujung:** ESP32-S3 milik 5A (model regresi P3-v1, mode replay) → **MQTT/TLS HiveMQ Cloud** → validasi JSON Schema + surat mati + deduplikasi → **Azure Cosmos DB** → **dasbor web** + **server OTA** + **laporan PDF** (`gnuplot` + `pdflatex`)
 
-- **Dasbor:** `http://localhost:3000` (alamat cloud: [ISI bila sudah dipasang])
+- **Dasbor (cloud, Railway):** https://iot-dashboard-production-e1079f8e.up.railway.app/
+- **Dasbor (lokal):** `http://localhost:3000`
 - **Awalan topik:** `iot5/kel15` · **Perangkat:** `esp32-enose-01`
 - **Repo pasangan (5A, Kelompok 15):** https://github.com/Bymgrama/IOT_5A_Kelompok-15_P3
 
@@ -127,6 +128,16 @@ sequenceDiagram
 - Satu perangkat hanya boleh punya satu kampanye berjalan.
 - Kampanye tanpa kabar lebih dari 15 menit ditandai **mandek**.
 
+### Halaman dasbor
+
+| Halaman | Tautan |
+|---|---|
+| Armada & Inferensi | [Buka](https://iot-dashboard-production-e1079f8e.up.railway.app/#monitor) |
+| Penerimaan & Alarm | [Buka](https://iot-dashboard-production-e1079f8e.up.railway.app/#kesehatan) |
+| Kampanye OTA | [Buka](https://iot-dashboard-production-e1079f8e.up.railway.app/#ota) |
+| Broker & Basis Data | [Buka](https://iot-dashboard-production-e1079f8e.up.railway.app/#broker) |
+| Kontrak & Laporan | [Buka](https://iot-dashboard-production-e1079f8e.up.railway.app/#laporan) |
+
 ### 3.3 Status perangkat di dasbor
 
 | Status | Arti |
@@ -147,6 +158,20 @@ flowchart LR
 ## 4. Cara Menggunakan
 
 Semua perintah dijalankan dari folder `ingest-cosmos/ingest-cosmos`.
+
+### Perintah tunggal laporan
+
+Menjalankan seluruh rantai pembangkit laporan:
+
+```powershell
+node bangun_laporan.js
+```
+
+Mengompilasi laporan dari sumber `.tex`:
+
+```powershell
+[ISI: satu perintah kompilasi beserta nama berkas .tex, sudah diuji pada direktori bersih]
+```
 
 ### A. Prasyarat
 Node.js, MiKTeX (`pdflatex`), dan gnuplot yang sudah masuk PATH.
@@ -201,11 +226,13 @@ Invoke-RestMethod -Method Post http://localhost:3000/api/siklus/selesai
 Setelah itu klik **Bangkitkan Laporan** di dasbor. Hasilnya ada di folder `laporan/`. Lewat terminal: `node bangun_laporan.js` (periode diambil dari `laporan.config.json`).
 
 ### E. OTA
-1. Di halaman **Kampanye OTA**, unggah `.bin` dari 5A beserta versi dan `fw_version_code`.
+1. Di halaman [**Kampanye OTA**](https://iot-dashboard-production-e1079f8e.up.railway.app/#ota), unggah `.bin` dari 5A beserta versi dan `fw_version_code`.
 2. Pilih perangkat, lalu luncurkan.
 3. Pantau sampai statusnya selesai, gagal, atau rollback.
 
 ### F. Menjalankan di cloud
+Platform dipasang di Railway: https://iot-dashboard-production-e1079f8e.up.railway.app/
+
 Perintah mulai: `node start_cloud.js`. Isi variabel `bridge.env` sebagai *environment variables*, ditambah `DASHBOARD_ADMIN_TOKEN`. Kata sandi diminta untuk semua aksi yang mengubah data. Di hosting tanpa LaTeX dan gnuplot, pembuatan laporan tidak jalan.
 
 ### G. Pengujian
@@ -245,6 +272,8 @@ ingest-cosmos/ingest-cosmos/
 ### 6.1 Kelompok
 Teknologi IoT, D4 Teknologi Rekayasa Instrumentasi, ITS. Dosen: Ahmad Radhy, S.Si., M.Si.
 
+**Nama kelompok:** [ISI] · **Kelas:** 5C · **Nomor kelompok:** 18 · **Pasangan:** 5A Kelompok 15
+
 | Nama | NRP | Pembagian kerja yang sebenarnya |
 |---|---|---|
 | Rafif Agung Makarim | 2042241066 | [ISI] |
@@ -259,6 +288,10 @@ Teknologi IoT, D4 Teknologi Rekayasa Instrumentasi, ITS. Dosen: Ahmad Radhy, S.S
 | @azure/cosmos / ajv / mqtt | 4.10.4 / 8.20.0 / 5.18.0 |
 | gnuplot | 6.0 patchlevel 5 |
 | MiKTeX | 25.12 (pdfTeX 4.23) |
+| Basis data | Azure Cosmos DB (layanan terkelola), SDK `@azure/cosmos` 4.10.4 |
+| Broker MQTT | HiveMQ Cloud, versi [PERLU VERIFIKASI] |
+| Python dan pustaka | Tidak dipakai di platform 5C |
+| Crate Rust dan ESP-IDF | Dikerjakan 5A, lihat repo pasangan |
 
 ### 6.3 Peta bukti
 
@@ -271,7 +304,14 @@ Teknologi IoT, D4 Teknologi Rekayasa Instrumentasi, ITS. Dosen: Ahmad Radhy, S.S
 
 Angka pada laporan otomatis berasal dari `out/stat.json` melalui `out/nilai.tex`. Grafiknya berasal dari `out/dat/*.dat` lewat `plots/*.gp`.
 
-### 6.4 Status terbuka `[PERLU VERIFIKASI]`
+#### Peta berkas keluaran ke tabel dan gambar laporan
+
+| Tabel/gambar di laporan | Berkas sumber |
+|---|---|
+| [ISI: Tabel ...] | `out/stat.json` → `out/nilai.tex` |
+| [ISI: Gambar ...] | `out/dat/[ISI].dat` + `plots/[ISI].gp` |
+
+### 6.4 Butir belum selesai (status: terbuka)
 - [ ] Skema masih menolak regresi dengan `label` dan `skor` bernilai null.
 - [ ] `state/online`, `ota/status`, dan `ota/ack` belum divalidasi penuh.
 - [ ] Surat mati belum menyimpan versi skema yang diharapkan.
@@ -280,10 +320,22 @@ Angka pada laporan otomatis berasal dari `out/stat.json` melalui `out/nilai.tex`
 - [ ] OTA dengan ESP32 asli (I3, I4) belum diuji.
 - [ ] Uji integrasi I1–I6, berita acara, dan matriks pengujian belum lengkap.
 - [ ] Data `synthetic=false` perlu dipastikan memang dikirim papan fisik.
+- [ ] Struktur repositori belum mengikuti susunan arsip penyerahan 5C (`platform/`, `laporan_otomatis/`, `hasil/`, `dok/`, `kontrak/`).
 
-### 6.5 Keamanan
+### 6.5 Pernyataan `[PERLU VERIFIKASI]`
+
+Daftar ini harus memuat semua penanda yang muncul di laporan.
+
+| Pernyataan | Alasan belum dapat diverifikasi |
+|---|---|
+| Versi broker HiveMQ Cloud | [ISI: misalnya versi tidak ditampilkan di konsol, setelah dicek] |
+| [ISI: penanda lain dari laporan] | [ISI] |
+
+### 6.6 Keamanan dan kredensial
+
 Kredensial dibaca dari `bridge.env` atau *environment variables*, dan `bridge.env` tercantum di `.gitignore`.
-[KONFIRMASI: riwayat commit sudah dipindai, dan kunci serta kata sandi yang pernah terekspos sudah diganti]
 
-### 6.6 Atribusi data (CC BY 4.0)
-J. Fonollosa, *Gas Sensor Array Under Dynamic Gas Mixtures*, UCI Machine Learning Repository, DOI `10.24432/C5WP4C`.
+[KONFIRMASI setelah memindai berkas dan riwayat commit: "Arsip ini tidak memuat kredensial, token, maupun kunci privat." Bila pernah ada rahasia ter-commit, ganti rahasianya dan catat kejadiannya di sini.]
+
+### 6.7 Atribusi data (CC BY 4.0)
+J. Fonollosa, *Gas Sensor Array Under Dynamic Gas Mixtures*, UCI Machine Learning Repository, DOI `10.24432/C5WP4C`. Tanggal unduh: [ISI].

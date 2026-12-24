@@ -10,7 +10,7 @@ Platform Kelas 5C: penerimaan data MQTT, penyimpanan di Azure Cosmos DB, dasbor,
 
 | Nama | NRP | Pembagian kerja yang sebenarnya |
 |---|---|---|
-| [ISI] | [ISI] | [ISI] |
+| [Sintia Ompusunggu] | [2042241113] | [ISI] |
 | [ISI] | [ISI] | [ISI] |
 | [ISI] | [ISI] | [ISI] |
 

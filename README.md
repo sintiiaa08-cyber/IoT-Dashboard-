@@ -4,9 +4,8 @@ Platform Kelas 5C: penerimaan data MQTT, penyimpanan di Azure Cosmos DB, dasbor,
 
 ## 1. Identitas kelompok
 
-- **Nama kelompok:** [ISI]
 - **Kelas:** 5C
-- **Nomor kelompok:** [ISI] (topik di kode memakai `kel15`)
+- **Nomor kelompok:** [18] (topik di kode memakai `kel15`)
 
 | Nama | NRP | Pembagian kerja yang sebenarnya |
 |---|---|---|

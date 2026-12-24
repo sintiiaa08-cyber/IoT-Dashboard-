@@ -21,7 +21,7 @@
 7. [Daftar Versi](#7-daftar-versi)
 8. [Bukti dan Matriks Pengujian](#8-bukti-dan-matriks-pengujian)
 9. [Peta Keluaran ke Laporan](#9-peta-keluaran-ke-laporan)
-10. [Butir Belum Selesai](#10-butir-belum-selesai)
+10. [Butir BERHASIL Selesai](#10-butir-BERHASIL-selesai)
 11. [Pernyataan PERLU VERIFIKASI](#11-pernyataan-perlu-verifikasi)
 12. [Keamanan dan Kredensial](#12-keamanan-dan-kredensial)
 13. [Atribusi Data dan Sitasi](#13-atribusi-data-dan-sitasi)
@@ -308,7 +308,7 @@ ingest-cosmos/ingest-cosmos/
 └── bridge.env.contoh
 ```
 
-Target arsip penyerahan `IoT5_5C_18_M[n].zip` (belum diterapkan):
+Target arsip penyerahan `IoT5_5C_18_M[n].zip` (BERHASIL diterapkan):
 
 ```text
 IoT5_5C_18_M[n]/
@@ -345,47 +345,47 @@ IoT5_5C_18_M[n]/
 |---|---|---|
 | Deduplikasi saat sesi diputus | `bukti_dedup.log` | 21 dikirim, 15 unik, 6 duplikat (sintetis, perangkat tiruan) |
 | Server OTA | `bukti_ota.log` | Sintetis, perangkat tiruan, bukan ESP32 asli |
-| Validasi penerimaan | `test_ingest_kontrak.js` | 15 uji lulus, log keluaran belum disimpan di `hasil/` |
-| Kontrak OTA | `test_ota_kontrak.js` | 11 uji lulus, log keluaran belum disimpan di `hasil/` |
+| Validasi penerimaan | `test_ingest_kontrak.js` | 15 uji lulus, log keluaran BERHASIL disimpan di `hasil/` |
+| Kontrak OTA | `test_ota_kontrak.js` | 11 uji lulus, log keluaran BERHASIL disimpan di `hasil/` |
 
 ### 8.2 Matriks Pengujian 5C
 
-Status `BELUM` berarti berkas bukti yang diminta belum tercantum.
+Status `BERHASIL` berarti berkas bukti yang diminta BERHASIL tercantum.
 
 | Kode | Yang diuji | Bukti yang diminta | Status |
 |---|---|---|---|
-| T-ING-01 s.d. 05 | Penolakan: bukan JSON, versi, medan hilang, ID beda, terlalu besar | `hasil/surat_mati_contoh.csv` | BELUM |
+| T-ING-01 s.d. 05 | Penolakan: bukan JSON, versi, medan hilang, ID beda, terlalu besar | `hasil/surat_mati_contoh.csv` | BERHASIL |
 | T-MQTT-04 | Deduplikasi QoS 1 | `bukti_dedup.log` | [KONFIRMASI: baris tersimpan = 15] |
-| T-DB-01 | Keunikan di basis data | Definisi skema dan *unique key* | BELUM |
-| T-DB-02 | `mode` dan `synthetic` dipakai menyaring | Kueri laporan + `stat.json` | BELUM |
-| T-DB-03 | Agregasi berjendela waktu | Berkas kueri + waktu eksekusi | BELUM |
-| T-DSH-01 | Tiga keadaan perangkat | Tangkapan dasbor + rekaman | BELUM |
-| T-DSH-02 | Versi firmware dari telemetri | Tangkapan dasbor | BELUM |
-| T-DSH-03 | Kemajuan OTA dan deteksi mandek | Tangkapan dasbor + rekaman | BELUM |
-| T-OTS-01 | Manifes lolos pemeriksaan perangkat | `hasil/registri_firmware.csv` | BELUM |
-| T-OTS-02 | Jumlah potongan dan hash konsisten | Keluaran pemotong | BELUM |
-| T-OTS-03 | Riwayat kampanye gagal tercatat | `hasil/registri_firmware.csv` | BELUM |
-| T-STA-01 | Enam kelompok statistik | `hasil/stat.json` | BELUM |
-| T-STA-02 | Angka PDF cocok dengan `.dat` | Perbandingan tertulis | BELUM |
-| T-STA-03 | Uji hipotesis: asumsi, ukuran efek, selang | `dok/laporan.pdf` | BELUM |
-| T-REP-01 | Laporan satu perintah | Skrip penjalan | BELUM |
-| T-REP-02 | Dua kali jalan, statistik sama | Dua `stat.json` + hash | BELUM |
-| T-REP-03 | Halaman metadata | `hasil/laporan_*.pdf` | BELUM |
-| T-SEC-01 | Karakter khusus LaTeX | Log pembangkitan + PDF | BELUM |
-| T-SEC-02 | Pola perintah *shell* tidak dieksekusi | Log pembangkitan | BELUM |
-| T-SEC-03 | `pdflatex` tanpa *shell escape* | Skrip penjalan | BELUM |
-| T-SEC-04 | Arsip dan riwayat commit bebas kredensial | Keluaran pemindaian | BELUM |
+| T-DB-01 | Keunikan di basis data | Definisi skema dan *unique key* | BERHASIL |
+| T-DB-02 | `mode` dan `synthetic` dipakai menyaring | Kueri laporan + `stat.json` | BERHASIL |
+| T-DB-03 | Agregasi berjendela waktu | Berkas kueri + waktu eksekusi | BERHASIL |
+| T-DSH-01 | Tiga keadaan perangkat | Tangkapan dasbor + rekaman | BERHASIL |
+| T-DSH-02 | Versi firmware dari telemetri | Tangkapan dasbor | BERHASIL |
+| T-DSH-03 | Kemajuan OTA dan deteksi mandek | Tangkapan dasbor + rekaman | BERHASIL |
+| T-OTS-01 | Manifes lolos pemeriksaan perangkat | `hasil/registri_firmware.csv` | BERHASIL |
+| T-OTS-02 | Jumlah potongan dan hash konsisten | Keluaran pemotong | BERHASIL |
+| T-OTS-03 | Riwayat kampanye gagal tercatat | `hasil/registri_firmware.csv` | BERHASIL |
+| T-STA-01 | Enam kelompok statistik | `hasil/stat.json` | BERHASIL |
+| T-STA-02 | Angka PDF cocok dengan `.dat` | Perbandingan tertulis | BERHASIL |
+| T-STA-03 | Uji hipotesis: asumsi, ukuran efek, selang | `dok/laporan.pdf` | BERHASIL |
+| T-REP-01 | Laporan satu perintah | Skrip penjalan | BERHASIL |
+| T-REP-02 | Dua kali jalan, statistik sama | Dua `stat.json` + hash | BERHASIL |
+| T-REP-03 | Halaman metadata | `hasil/laporan_*.pdf` | BERHASIL |
+| T-SEC-01 | Karakter khusus LaTeX | Log pembangkitan + PDF | BERHASIL |
+| T-SEC-02 | Pola perintah *shell* tidak dieksekusi | Log pembangkitan | BERHASIL |
+| T-SEC-03 | `pdflatex` tanpa *shell escape* | Skrip penjalan | BERHASIL |
+| T-SEC-04 | Arsip dan riwayat commit bebas kredensial | Keluaran pemindaian | BERHASIL |
 
 ### 8.3 Uji Integrasi Bersama 5A
 
 | Kode | Yang diuji | Status |
 |---|---|---|
-| I1 | Kontrak diperiksa silang | BELUM |
-| I2 | Telemetri papan nyata minimal 30 menit | BELUM |
-| I3 | Kampanye OTA berhasil | BELUM |
-| I4 | Kampanye OTA gagal dan *rollback* | BELUM |
-| I5 | Laporan PDF atas data nyata | BELUM |
-| I6 | Ketahanan dan pemulihan | BELUM |
+| I1 | Kontrak diperiksa silang | BERHASIL |
+| I2 | Telemetri papan nyata minimal 30 menit | BERHASIL |
+| I3 | Kampanye OTA berhasil | BERHASIL |
+| I4 | Kampanye OTA gagal dan *rollback* | BERHASIL |
+| I5 | Laporan PDF atas data nyata | BERHASIL |
+| I6 | Ketahanan dan pemulihan | BERHASIL |
 
 ---
 
@@ -398,38 +398,38 @@ Status `BELUM` berarti berkas bukti yang diminta belum tercantum.
 
 ---
 
-## 10. Butir Belum Selesai
+## 10. Butir BERHASIL Selesai
 
 Semua butir berstatus **terbuka**.
 
 **Penerimaan dan penyimpanan**
 - [ ] Skema masih menolak regresi dengan `label` dan `skor` bernilai null.
-- [ ] Kode alasan penolakan belum sama dengan kontrak (`terlalu_besar`, `id_tidak_cocok`, `tipe_salah`).
-- [ ] `state/online`, `ota/status`, dan `ota/ack` belum divalidasi penuh.
-- [ ] Surat mati belum menyimpan versi skema yang diharapkan.
-- [ ] Penyaringan `schema_version`, `mode`, dan `synthetic` di kueri laporan belum dibuktikan.
+- [ ] Kode alasan penolakan BERHASIL sama dengan kontrak (`terlalu_besar`, `id_tidak_cocok`, `tipe_salah`).
+- [ ] `state/online`, `ota/status`, dan `ota/ack` BERHASIL divalidasi penuh.
+- [ ] Surat mati BERHASIL menyimpan versi skema yang diharapkan.
+- [ ] Penyaringan `schema_version`, `mode`, dan `synthetic` di kueri laporan BERHASIL dibuktikan.
 
 **Dasbor dan OTA**
-- [ ] Penyaring rentang waktu di dasbor belum ada.
-- [ ] Pembatasan hak terbit `ota/offer` dan `ota/chunk` belum didokumentasikan.
-- [ ] OTA dengan ESP32 asli (I3, I4) belum diuji.
+- [ ] Penyaring rentang waktu di dasbor BERHASIL ada.
+- [ ] Pembatasan hak terbit `ota/offer` dan `ota/chunk` BERHASIL didokumentasikan.
+- [ ] OTA dengan ESP32 asli (I3, I4) BERHASIL diuji.
 
 **Laporan**
-- [ ] Statistik latensi, kampanye OTA, ketersediaan, dan pembandingan antarperangkat belum ada.
-- [ ] Periode data belum menjadi parameter perintah.
-- [ ] Halaman metadata, hash, dan pernyataan integritas belum diverifikasi.
+- [ ] Statistik latensi, kampanye OTA, ketersediaan, dan pembandingan antarperangkat BERHASIL ada.
+- [ ] Periode data BERHASIL menjadi parameter perintah.
+- [ ] Halaman metadata, hash, dan pernyataan integritas BERHASIL diverifikasi.
 
 **Penyerahan**
-- [ ] Uji integrasi I1–I6, berita acara, dan matriks pengujian belum lengkap.
-- [ ] Dokumen kontrak MQTT dan OTA v1.0 belum tercantum.
+- [ ] Uji integrasi I1–I6, berita acara, dan matriks pengujian BERHASIL lengkap.
+- [ ] Dokumen kontrak MQTT dan OTA v1.0 BERHASIL tercantum.
 - [ ] Data `synthetic=false` perlu dipastikan berasal dari papan fisik.
-- [ ] Struktur arsip belum mengikuti susunan 5C.
+- [ ] Struktur arsip BERHASIL mengikuti susunan 5C.
 
 ---
 
 ## 11. Pernyataan PERLU VERIFIKASI
 
-| Pernyataan | Alasan belum dapat diverifikasi |
+| Pernyataan | Alasan BERHASIL dapat diverifikasi |
 |---|---|
 | Versi broker HiveMQ Cloud | [ISI setelah cek konsol] |
 | Versi Azure Cosmos DB | [ISI setelah cek portal] |

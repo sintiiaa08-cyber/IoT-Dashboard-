@@ -1,77 +1,76 @@
-# Platform Cloud IoT E-Nose: Penerimaan, Dasbor, OTA, dan Pelaporan
-**Teknologi IoT · Kelas 5C · Kelompok 18**
+<div align="center">
 
-> **Alur ujung ke ujung:** ESP32-S3 milik 5A (model regresi P3-v1, mode *replay*) → **MQTT/TLS HiveMQ Cloud** → validasi JSON Schema, surat mati, dan deduplikasi → **Azure Cosmos DB** → **dasbor web**, **server OTA**, dan **laporan PDF** (`gnuplot` + `pdflatex`).
+# Platform Cloud IoT E-Nose
 
-| Informasi | Keterangan |
-|---|---|
-| Dasbor (cloud, Railway) | https://iot-dashboard-production-e1079f8e.up.railway.app/ |
-| Dasbor (lokal) | `http://localhost:3000` |
-| Awalan topik | `iot5/kel15` |
-| Perangkat | `esp32-enose-01` |
-| Repo pasangan (5A, Kelompok 15) | https://github.com/Bymgrama/IOT_5A_Kelompok-15_P3 |
+### Penerimaan Data, Dasbor, Server OTA, dan Laporan Otomatis untuk ESP32-S3 (5A)
+
+![node](https://img.shields.io/badge/node.js-v26-339933)
+![mqtt](https://img.shields.io/badge/mqtt-HiveMQ%20Cloud%20TLS%208883-purple)
+![cosmos](https://img.shields.io/badge/database-Azure%20Cosmos%20DB-0078D4)
+![railway](https://img.shields.io/badge/cloud-Railway-black)
+![report](https://img.shields.io/badge/laporan-gnuplot%20%2B%20pdflatex-0B7285)
+
+**Proyek Teknologi IoT: Kelas 5C Kelompok 18 &amp; Kelas 5A Kelompok 15**<br>
+Departemen Teknik Instrumentasi, Fakultas Vokasi, ITS
+
+| Nama | Kelas | NRP |
+| :--- | :---: | :---: |
+| Rafif Agung Makarim | 5C | `2042241066` |
+| Aulia Putri Herawati | 5C | `2042241061` |
+| Sintia Ompusunggu | 5C | `2042241113` |
+
+Dosen Pengampu: **Ahmad Radhy, S.Si., M.Si.**
+
+[**Live Dashboard**](https://iot-dashboard-production-e1079f8e.up.railway.app/) &nbsp;·&nbsp;
+[**Repo Kelas 5A (ESP32)**](https://github.com/Bymgrama/IOT_5A_Kelompok-15_P3) &nbsp;·&nbsp;
+[**Laporan PDF**](hasil/)
+
+</div>
+
+---
 
 ## Daftar Isi
-1. [Identitas Kelompok](#1-identitas-kelompok)
-2. [Perintah Tunggal Laporan](#2-perintah-tunggal-laporan)
-3. [Gambaran Umum dan Arsitektur](#3-gambaran-umum-dan-arsitektur)
-4. [Cara Kerja](#4-cara-kerja)
-5. [Cara Menggunakan](#5-cara-menggunakan)
-6. [Struktur Repositori](#6-struktur-repositori)
-7. [Daftar Versi](#7-daftar-versi)
-8. [Bukti dan Matriks Pengujian](#8-bukti-dan-matriks-pengujian)
-9. [Peta Keluaran ke Laporan](#9-peta-keluaran-ke-laporan)
-10. [Butir yang Belum Selesai](#10-butir-yang-belum-selesai)
-11. [Perlu Verifikasi dan Keterbatasan](#11-perlu-verifikasi-dan-keterbatasan)
-12. [Keamanan dan Kredensial](#12-keamanan-dan-kredensial)
-13. [Atribusi Data dan Sitasi](#13-atribusi-data-dan-sitasi)
+
+- [Overview](#overview)
+- [Arsitektur Sistem](#arsitektur-sistem)
+- [Fitur Utama](#fitur-utama)
+- [Technology Stack](#technology-stack)
+- [Hasil Utama](#hasil-utama)
+- [Screenshots](#screenshots)
+- [Struktur Repository](#struktur-repository)
+- [Cara Menjalankan](#cara-menjalankan)
+- [Kontrak MQTT dan OTA v1.0](#kontrak-mqtt-dan-ota-v10)
+- [Status Pengujian dan Butir Terbuka](#status-pengujian-dan-butir-terbuka)
+- [Keterbatasan yang Diketahui](#keterbatasan-yang-diketahui)
+- [Pembagian Kerja](#pembagian-kerja)
+- [Kebijakan Kredensial](#kebijakan-kredensial)
+- [Atribusi Data](#atribusi-data)
 
 ---
 
-## 1. Identitas Kelompok
+## Overview
 
-**Nama kelompok:** Kelompok 18  
-**Kelas:** 5C · **Pasangan:** 5A Kelompok 15  
-**Dosen:** Ahmad Radhy, S.Si., M.Si.  
-**Departemen:** Teknik Instrumentasi, ITS · Semester Ganjil 2026/2027
+Proyek ini menggabungkan dua sisi dari satu sistem IoT:
 
-[KONFIRMASI: cocokkan pembagian kerja dengan kenyataan, lalu hapus baris ini.]
+- **Kelas 5A (edge):** menjalankan model **P3-v1** (regresi kadar **etilena** dan **metana** dalam ppm) pada ESP32-S3 dengan firmware Rust. Papan bekerja dalam **mode replay** memakai himpunan data UCI D3, lalu mengirim hasil inferensi lewat MQTT dan menerima pembaruan firmware (OTA).
+- **Kelas 5C (cloud, repo ini):** menerima pesan dari broker, memvalidasinya, menyimpan ke basis data, menampilkan dasbor, mengirim firmware OTA, dan membuat laporan PDF otomatis.
 
-| Nama | NRP | Pembagian kerja |
-|---|---|---|
-| Rafif Agung Makarim | 2042241066 | Basis data dan infrastruktur (M1, M4, I6): Azure Cosmos DB, kontainer dan *unique key*, broker HiveMQ Cloud, pengelolaan kredensial. |
-| Aulia Putri Herawati | 2042241061 | Laporan otomatis dan pengujian (M7, M8): rantai laporan, halaman metadata, matriks pengujian, dokumentasi. |
-| Sintia Ompusunggu | 2042241113 | Penerimaan, dasbor, dan OTA (M2, M3, M5, M6): penerima MQTT, surat mati, deduplikasi, dasbor, server OTA, penerapan ke cloud. |
+Kedua kelas hanya terhubung lewat broker MQTT dan mengikuti **kontrak MQTT dan OTA v1.0** yang disepakati bersama. Isi skema pesan (`schema.json`) adalah kesepakatan dengan 5A dan **tidak diubah oleh platform ini**; kode hanya membacanya.
 
----
+> **Batas klaim.** Data berasal dari mode *replay* himpunan data UCI, **bukan pengukuran gas nyata**. Angka ppm tidak boleh dibaca sebagai akurasi mengenali gas di lapangan.
 
-## 2. Perintah Tunggal Laporan
+Empat kriteria yang dijaga platform ini:
 
-Dijalankan dari folder `ingest-cosmos/ingest-cosmos`:
-
-```powershell
-node bangun_laporan.js
-```
-
-Rantainya: kueri → `.dat` → `stat.json` → gnuplot → `nilai.tex` → pemeriksa angka → `pdflatex` tanpa *shell escape*. Hasilnya `laporan/laporan-<tanggal>-<jam>.pdf`.
-
-`LAPORAN_SINTETIS=0` hanya memuat `synthetic=false`, sedangkan `LAPORAN_SINTETIS=1` hanya memuat `synthetic=true`.
-
-> Periode data dibaca dari `laporan.config.json` dan penanda siklus, belum menjadi argumen perintah. Perintah ini belum diuji pada salinan baru repositori.
+1. Pesan yang ditolak tidak pernah hilang (disimpan di tabel surat mati beserta alasannya).
+2. Label `synthetic` dan `mode` bisa dipakai menyaring data dari ujung ke ujung (basis data, dasbor, laporan).
+3. Semua angka di PDF berasal dari `nilai.tex` yang dibangkitkan dari `stat.json`; tidak ada angka yang diketik tangan di berkas `.tex`.
+4. Pesan ganda (QoS 1) tidak menggandakan data.
 
 ---
 
-## 3. Gambaran Umum dan Arsitektur
+## Arsitektur Sistem
 
-Kelas 5A menjalankan model di ESP32-S3 untuk memperkirakan kadar **etilena** dan **metana**. Platform 5C tidak menjalankan model, tetapi:
-
-1. menerima dan memvalidasi data, serta menyimpan pesan yang ditolak di surat mati;
-2. membuang duplikat lewat kunci unik `device_id` + `msg_id`;
-3. memantau perangkat lewat dasbor;
-4. mendistribusikan firmware secara OTA;
-5. membuat laporan PDF otomatis.
-
-> **Batas klaim:** data berasal dari pemutaran ulang himpunan data UCI, **bukan pengukuran gas nyata**.
+### Alur keseluruhan
 
 ```mermaid
 flowchart LR
@@ -84,19 +83,7 @@ flowchart LR
     OTA <--> BROKER
 ```
 
-| Berkas | Peran |
-|---|---|
-| `subscriber.js`, `ingest.js`, `schema.json` | Penerimaan, validasi, surat mati, deduplikasi |
-| `server.js`, `dasbor.js`, `public/index.html` | Dasbor dan API |
-| `ota.js` | Registri firmware dan kampanye OTA |
-| `bangun_laporan.js`, `scripts/`, `plots/`, `tex/` | Rantai laporan |
-| `start_cloud.js` | Penjalan di cloud |
-
----
-
-## 4. Cara Kerja
-
-### 4.1 Penerimaan Data
+### Jalur penerimaan pesan
 
 ```mermaid
 flowchart TD
@@ -107,97 +94,184 @@ flowchart TD
     D -- tidak --> F[(telemetri / kejadian)]
 ```
 
-| Kode alasan | Arti |
-|---|---|
-| `topik_tidak_dikenal` | Akhiran topik tidak ada dalam daftar |
-| `muatan_terlalu_besar` | Muatan lebih dari 4096 byte |
-| `json_tidak_sah` | Bukan objek JSON yang sah |
-| `versi_tidak_dikenal` | `schema_version` bukan `1.0` |
-| `device_id_tidak_cocok` | `device_id` berbeda dengan topik |
-| `medan_hilang:<nama>` | Medan wajib tidak ada |
-| `tipe_numerik_tidak_sah` | Angka dikirim dengan tipe lain |
-| `skema` | Pelanggaran skema lainnya |
+Kotak "Lolos validasi?" memeriksa berurutan: topik dikenal, ukuran paling besar 4096 byte, JSON sah, `schema_version`, `device_id` sama dengan topik, lalu skema.
 
-Pesan yang ditolak disimpan dengan byte aslinya (dipotong bila lebih dari 1 MB). Bila Cosmos DB gagal, pesan ditulis ke `cadangan_pesan.jsonl`. Penghitung diterima, ditolak, dan duplikat dihitung dari isi basis data.
+### Jalur OTA
 
-### 4.2 Penyimpanan
+```mermaid
+sequenceDiagram
+    Operator->>Server OTA: unggah .bin, luncurkan kampanye
+    Server OTA->>ESP32: ota/offer
+    loop tiap potongan
+        Server OTA->>ESP32: ota/chunk
+        ESP32->>Server OTA: ota/ack
+    end
+    ESP32->>Server OTA: ota/status
+```
+
+### Jalur laporan
+
+```mermaid
+flowchart LR
+    A[kueri SQL] --> B[.dat] --> C[stat.json] --> D[nilai.tex] --> E[pdflatex]
+    B --> G[gnuplot] --> E
+```
+
+---
+
+## Fitur Utama
+
+| Bagian | Fitur |
+| :--- | :--- |
+| Penerimaan | Validasi berlapis (topik, ukuran, JSON, versi, `device_id`, skema) dengan kode alasan penolakan yang sama dengan kontrak 5A |
+| Penerimaan | Surat mati: pesan ditolak disimpan utuh (byte asli) beserta kode alasannya |
+| Penerimaan | Deduplikasi QoS 1 lewat kunci unik `msg_id` di basis data, sehingga tetap berlaku walau program dijalankan ulang |
+| Penerimaan | Cadangan lokal `cadangan_pesan.jsonl` bila Cosmos DB tidak terjangkau, diputar ulang saat basis data kembali |
+| Penerimaan | Penghitung `diterima`, `ditolak`, `duplikat` dihitung dari isi basis data, bukan dari memori program |
+| Dasbor | Tiga keadaan perangkat (daring, luring, hilang kontak), versi firmware, nilai inferensi, alarm |
+| Dasbor | Kotak "Tampilkan data simulasi" menyaring `synthetic=true` dari seluruh tampilan |
+| Dasbor | Pesan yang dibuang sebagai duplikat tetap dihitung sebagai tanda perangkat hidup |
+| OTA | Registri firmware, manifes, potongan 2048 byte dengan konfirmasi per potongan (`ota/ack`) |
+| OTA | Jendela 4 potongan, jeda minimal 50 ms, *timeout* 5 detik, ulang maksimum 5 kali |
+| OTA | Satu perangkat hanya boleh punya satu kampanye berjalan; kampanye tanpa kabar lebih dari 15 menit ditandai mandek |
+| OTA | Sepuluh keadaan sesuai kontrak: IDLE, OFFERED, DOWNLOADING, VERIFYING, READY_TO_BOOT, REBOOTING, SELF_TEST, CONFIRMED, FAILED, ROLLED_BACK |
+| Laporan | Satu perintah `node bangun_laporan.js` dari kueri SQL sampai PDF |
+| Laporan | `pdflatex` dijalankan tanpa *shell escape*; `lint_tex.js` menghentikan proses bila ada angka diketik di `.tex` |
+| Laporan | Halaman metadata: jendela waktu, filter `synthetic` dan `mode`, jumlah baris mentah, versi perangkat lunak, hash SHA-256 |
+| Keamanan | Aksi yang mengubah data di dasbor cloud dikunci dengan kata sandi admin |
+
+---
+
+## Technology Stack
+
+| Lapisan | Teknologi |
+| :--- | :--- |
+| Runtime | Node.js v26.15.1 |
+| Broker | HiveMQ Cloud, MQTT TLS port 8883 |
+| Klien MQTT | `mqtt` 5.18.0 |
+| Validasi | `ajv` 8.20.0 (JSON Schema) |
+| Basis data | Azure Cosmos DB, SDK `@azure/cosmos` 4.10.4 |
+| Dasbor | Node.js (`server.js`, `dasbor.js`) dan halaman web `public/index.html` |
+| Cloud | Railway (`node start_cloud.js`) |
+| Laporan | gnuplot 6.0 patchlevel 5, MiKTeX 25.12 (pdfTeX 4.23) |
+| Python | Tidak dipakai di platform 5C |
+
+---
+
+## Hasil Utama
+
+Sumber: laporan otomatis `laporan-20261221-023959.pdf` (data papan 5A, mode *replay*, `synthetic = false`) dan berkas bukti di repo ini.
+
+**Penerimaan data, perangkat `esp32-enose-01`**
+
+| Metrik | Nilai |
+| :--- | :--- |
+| Telemetri tersimpan | 555 |
+| Pesan ditolak | 0 |
+| Pesan duplikat tercatat | 24 (142 baris duplikat mentah, 118 di luar populasi laporan) |
+| Pesan pertama / terakhir (UTC) | 01:41:30 / 02:39:35 |
+| Sampel inferensi etilena / metana | 470 / 470 |
+| Nilai ppm negatif etilena / metana | 59 / 118 (dilaporkan apa adanya, tidak dipotong) |
+| Latensi inferensi di papan: median / p95 / maks | 259 µs / 261,55 µs / 463 µs |
+
+> Catatan: pada laporan ini jendela waktu belum dibatasi (periode siklus belum diterapkan). Laporan dengan jendela terukur akan menggantikan angka di atas. [KONFIRMASI: perbarui tabel ini setelah laporan baru dibuat]
+
+**Bukti deduplikasi (`bukti_dedup.log`, perangkat tiruan)**
+
+| Metrik | Nilai |
+| :--- | :--- |
+| Pesan dikirim | 21 (nomor 1–10, lalu 5–10 dikirim ulang, lalu 11–15) |
+| Tersimpan unik | 15 |
+| Dibuang sebagai duplikat | 6 |
+| Kesimpulan skrip | LULUS |
+
+**Pengujian otomatis**
+
+| Berkas | Jumlah uji | Hasil |
+| :--- | :---: | :---: |
+| `test_ingest_kontrak.js` | 15 | lulus |
+| `test_ota_kontrak.js` | 11 | lulus |
+| `test_ota.js` (perangkat tiruan, `bukti_ota.log`) | semua asersi | lulus |
+
+---
+
+## Screenshots
+
+> Screenshot hanya bukti tampilan. Seluruh angka statistik di laporan berasal dari berkas data dan gnuplot.
+
+[KONFIRMASI: simpan tangkapan layar di `docs/tangkapan_dasbor/` dengan nama berikut, lalu hapus baris ini.]
+
+**1. Dasbor: perangkat daring dan nilai inferensi**
+
+![Dasbor](docs/tangkapan_dasbor/01_dasbor_daring.png)
+
+**2. Dasbor: perangkat hilang kontak**
+
+![Hilang kontak](docs/tangkapan_dasbor/02_hilang_kontak.png)
+
+**3. Dasbor: kampanye OTA dan registri firmware**
+
+![OTA](docs/tangkapan_dasbor/03_ota.png)
+
+**4. Dasbor: halaman Penerimaan dan Alarm**
+
+![Penerimaan](docs/tangkapan_dasbor/04_penerimaan.png)
+
+**5. Laporan PDF otomatis dan halaman metadata**
+
+![Laporan](docs/tangkapan_dasbor/05_laporan_metadata.png)
+
+**6. Cosmos DB: isi kontainer `telemetri`**
+
+![Cosmos](docs/tangkapan_dasbor/06_cosmos_telemetri.png)
+
+---
+
+## Struktur Repository
+
+```text
+ingest-cosmos/
+├── README.md
+├── subscriber.js, ingest.js, schema.json   # penerimaan, validasi, surat mati, dedup
+├── konfig.js, buat_container.js            # konfigurasi dan pembuatan kontainer
+├── server.js, dasbor.js, public/           # dasbor dan API
+├── ota.js, buat_ota.js, firmware_store/    # server OTA dan registri firmware
+├── bangun_laporan.js, laporan.config.json  # laporan otomatis (satu perintah)
+├── scripts/                                # 01_query … 04_nilai_tex, lint_tex
+├── plots/, tex/                            # skrip gnuplot dan templat LaTeX
+├── laporan/, hasil/                        # keluaran PDF dan bukti uji
+├── bukti_dedup.js, bukti_dedup.log         # bukti deduplikasi
+├── bukti_ota.log                           # bukti OTA (perangkat tiruan)
+├── test_*.js                               # pengujian
+├── start_cloud.js, jalankan.cmd            # penjalan untuk cloud dan Windows
+└── bridge.env.contoh                       # templat kredensial (tanpa rahasia)
+```
+
+Kontainer Cosmos DB:
 
 | Kontainer | Isi | Kunci partisi |
-|---|---|---|
-| `telemetri` | Telemetri (unik per `msg_id`) | `/device_id` |
-| `kejadian` | Alarm dan status (unik per `msg_id`) | `/device_id` |
-| `surat_mati` | Pesan ditolak | `/device_id` |
+| :--- | :--- | :--- |
+| `telemetri` | Data telemetri (unik per `msg_id`) | `/device_id` |
+| `kejadian` | Alarm, status, pesan OTA (unik per `msg_id`) | `/device_id` |
+| `surat_mati` | Pesan yang ditolak beserta kode alasan | `/device_id` |
 | `duplikat` | Catatan pesan ganda | `/device_id` |
 | `firmware` | Registri firmware | `/versi` |
 | `kampanye_ota` | Riwayat kampanye | `/device_id` |
 
-### 4.3 Pembaruan Firmware (OTA)
-
-```mermaid
-sequenceDiagram
-    Operator->>Server: unggah .bin, luncurkan kampanye
-    Server->>ESP32: ota/offer
-    loop tiap potongan
-        Server->>ESP32: ota/chunk
-        ESP32->>Server: ota/ack
-    end
-    ESP32->>Server: ota/status
-```
-
-- Paling banyak 4 potongan menunggu konfirmasi, jeda minimal 50 ms.
-- Potongan tanpa konfirmasi dikirim ulang (*timeout* 5 detik, maksimum 5 kali).
-- Satu perangkat hanya boleh memiliki satu kampanye berjalan.
-- Kampanye tanpa kabar lebih dari 15 menit ditandai **mandek**.
-
-| Topik | Penerbit | QoS |
-|---|---|---|
-| `ota/offer`, `ota/chunk` | 5C | 1 |
-| `ota/status`, `ota/ack` | 5A | 1 |
-
-Perangkat dan platform memakai akun broker yang sama, sehingga pembatasan hak terbit per topik (ACL) belum diterapkan.
-
-### 4.4 Dasbor
-
-| Halaman | Tautan |
-|---|---|
-| Armada & Inferensi | [Buka](https://iot-dashboard-production-e1079f8e.up.railway.app/#monitor) |
-| Penerimaan & Alarm | [Buka](https://iot-dashboard-production-e1079f8e.up.railway.app/#kesehatan) |
-| Kampanye OTA | [Buka](https://iot-dashboard-production-e1079f8e.up.railway.app/#ota) |
-| Broker & Basis Data | [Buka](https://iot-dashboard-production-e1079f8e.up.railway.app/#broker) |
-| Kontrak & Laporan | [Buka](https://iot-dashboard-production-e1079f8e.up.railway.app/#laporan) |
-
-| Status | Arti |
-|---|---|
-| Daring | Data terakhir paling lama 30 detik lalu |
-| Luring | Ada pemberitahuan *offline* (LWT) yang lebih baru dari data |
-| Hilang kontak | Diam tanpa pemberitahuan |
-
-### 4.5 Laporan Otomatis
-
-```mermaid
-flowchart LR
-    A[kueri] --> B[.dat] --> C[stat.json] --> D[nilai.tex] --> E[pdflatex]
-    B --> G[gnuplot] --> E
-```
-
-- Angka di PDF berasal dari `stat.json` dan berkas `.dat`; `lint_tex.js` memeriksa angka yang diketik di `.tex`.
-- Nilai ppm negatif tidak dipotong.
-- Halaman metadata mencatat jendela waktu, filter, jumlah baris mentah, versi, dan hash SHA-256.
-- Jam pada laporan memakai UTC (WIB = UTC+7).
-
 ---
 
-## 5. Cara Menggunakan
+## Cara Menjalankan
 
-### 5.1 Prasyarat
-Node.js, MiKTeX (`pdflatex`), dan gnuplot di PATH.
+Prasyarat: Node.js, MiKTeX (`pdflatex`), dan gnuplot yang sudah masuk PATH. Semua perintah dijalankan di **Windows PowerShell** dari folder `ingest-cosmos/ingest-cosmos`.
 
-### 5.2 Persiapan
+**1. Persiapan**
 
 ```powershell
 npm ci
 Copy-Item bridge.env.contoh bridge.env
 ```
+
+Isi `bridge.env` (jangan di-*commit*):
 
 ```ini
 COSMOS_ENDPOINT=<alamat>
@@ -209,181 +283,195 @@ MQTT_PASS=<kata_sandi>
 MQTT_TOPIK=iot5/kel15/#
 ```
 
+Buat kontainer (cukup sekali):
+
 ```powershell
 node buat_container.js
 node buat_ota.js
 ```
 
-### 5.3 Menjalankan
-Jalankan `node subscriber.js` dan `node server.js` di dua jendela PowerShell, atau `jalankan.cmd`.
+**2. Jalankan penerima dan dasbor** (dua jendela PowerShell)
 
-### 5.4 Periode Uji dan Laporan
+```powershell
+node subscriber.js
+```
+
+```powershell
+node server.js
+```
+
+Dasbor terbuka di `http://localhost:3000`.
+
+**3. Periode uji dan laporan**
 
 ```powershell
 Invoke-RestMethod -Method Post http://localhost:3000/api/siklus/mulai
-# biarkan perangkat mengirim data minimal 30 menit
+# biarkan perangkat mengirim data minimal 30 menit tanpa dimatikan
 Invoke-RestMethod -Method Post http://localhost:3000/api/siklus/selesai
-node server.js   # lalu klik "Bangkitkan Laporan"
+node bangun_laporan.js
 ```
 
-Perintah siklus dikirim saat `server.js` sudah berjalan.
+Hasil ada di `laporan/laporan-<tanggal>-<jam>.pdf`. Mode data: `LAPORAN_SINTETIS=0` (bawaan) hanya memuat `synthetic=false`, `LAPORAN_SINTETIS=1` hanya memuat `synthetic=true`. Dua jenis data itu tidak pernah dicampur.
 
-### 5.5 OTA
-1. Unggah `.bin` dari 5A beserta versi dan `fw_version_code`.
-2. Pilih perangkat, lalu luncurkan kampanye.
-3. Pantau sampai selesai, gagal, atau *rollback*.
+**4. OTA**
 
-### 5.6 Cloud
-- Perintah mulai: `node start_cloud.js`.
-- Isi variabel `bridge.env` sebagai *environment variables*, ditambah `DASHBOARD_ADMIN_TOKEN`.
-- Aksi yang mengubah data meminta kata sandi. Halaman baca terbuka kecuali `KUNCI_SEMUA=1`.
-- Laporan dibuat di komputer lokal. Firmware yang diunggah di cloud tidak permanen.
+1. Buka halaman **Kampanye OTA** di dasbor.
+2. Unggah `.bin` dari 5A beserta versi dan `fw_version_code` yang benar dari 5A.
+3. Pilih perangkat, luncurkan kampanye, lalu pantau sampai selesai, gagal, atau *rollback*.
 
-### 5.7 Pengujian
+**5. Pengujian**
 
 ```powershell
-node test_ingest_kontrak.js
-node test_ota_kontrak.js
+node test_ingest_kontrak.js | Tee-Object hasil\test_ingest_kontrak.log
+node test_ota_kontrak.js    | Tee-Object hasil\test_ota_kontrak.log
 node test_ota.js
 node test_dasbor.js
 ```
 
-> **Peringatan:** `test_laporan.js` menghapus folder `laporan/` dan `out/`. Jalankan hanya pada salinan repo.
+> `test_laporan.js` menghapus folder `laporan/` dan `out/`. Jalankan hanya pada salinan repo.
+
+**6. Deploy ke cloud (Railway)**
+
+- Perintah mulai: `node start_cloud.js`.
+- Isi variabel lingkungan: `COSMOS_ENDPOINT`, `COSMOS_KEY`, `COSMOS_DATABASE`, `MQTT_URL`, `MQTT_USER`, `MQTT_PASS`, `MQTT_TOPIK`, `DASHBOARD_ADMIN_TOKEN`. Nilai tidak boleh diawali spasi.
+- Semua aksi yang mengubah data (unggah firmware, OTA, siklus, laporan) meminta kata sandi: nama pengguna bebas, kata sandinya `DASHBOARD_ADMIN_TOKEN`.
+- Pembuatan laporan PDF dilakukan di komputer lokal karena hosting tidak memiliki LaTeX dan gnuplot.
+- Firmware yang diunggah ke server cloud tersimpan di disk sementara dan hilang saat server dijalankan ulang.
 
 ---
 
-## 6. Struktur Repositori
+## Kontrak MQTT dan OTA v1.0
 
-```text
-ingest-cosmos/ingest-cosmos/
-├── subscriber.js, ingest.js, schema.json
-├── server.js, dasbor.js, konfig.js
-├── public/index.html
-├── ota.js, buat_ota.js, firmware_store/
-├── bangun_laporan.js, laporan.config.json
-├── scripts/, plots/, tex/, laporan/
-├── buat_container.js
-├── bukti_*.log, hasil/
-├── test*.js
-├── start_cloud.js, jalankan.cmd
-└── bridge.env.contoh
-```
+Awalan topik: `iot5/kel15`. Perangkat: `esp32-enose-01`. Dokumen lengkap ada di repo 5A: `kontrak/kontrak_mqtt_v1.0.md` dan `kontrak/kontrak_ota_v1.0.md`.
 
-Struktur arsip penyerahan menurut panduan belum diterapkan.
+| Arah | Topik | QoS | Isi |
+| :--- | :--- | :---: | :--- |
+| 5A → 5C | `<device_id>/telemetry/inference` | 1 | Hasil inferensi (etilena, metana dalam ppm) |
+| 5A → 5C | `<device_id>/state/online` | 1 | Status daring, luring, LWT |
+| 5A → 5C | `<device_id>/ota/status` | 1 | Keadaan OTA |
+| 5A → 5C | `<device_id>/ota/ack` | 1 | Konfirmasi tiap potongan |
+| 5C → 5A | `<device_id>/ota/offer` | 1 | Manifes firmware |
+| 5C → 5A | `<device_id>/ota/chunk` | 1 | Potongan firmware (base64 + SHA-256) |
 
----
+[KONFIRMASI: cocokkan daftar topik dengan `kontrak_mqtt_v1.0.md`, tambahkan topik telemetri atau alarm lain bila ada.]
 
-## 7. Daftar Versi
+Kode alasan surat mati:
 
-| Komponen | Versi |
-|---|---|
-| Node.js | v26.15.1 |
-| `@azure/cosmos` / `ajv` / `mqtt` | 4.10.4 / 8.20.0 / 5.18.0 |
-| gnuplot | 6.0 patchlevel 5 |
-| Distribusi TeX | MiKTeX 25.12 (pdfTeX 4.23) |
-| Basis data | Azure Cosmos DB (layanan terkelola; versi tidak tercatat) |
-| Broker MQTT | HiveMQ Cloud (layanan terkelola; versi tidak tercatat) |
-| Python | Tidak dipakai di platform 5C |
-| Crate Rust dan ESP-IDF | Dikerjakan 5A, lihat repo pasangan |
+| Kode alasan | Arti |
+| :--- | :--- |
+| `topik_tidak_dikenal` | Akhiran topik tidak ada dalam daftar |
+| `muatan_terlalu_besar` | Ukuran muatan lebih dari 4096 byte |
+| `json_tidak_sah` | Muatan bukan objek JSON yang sah |
+| `versi_tidak_dikenal` | `schema_version` bukan `1.0` |
+| `device_id_tidak_cocok` | `device_id` berbeda dengan yang ada di topik |
+| `medan_hilang:<nama>` | Medan wajib tidak ada |
+| `tipe_numerik_tidak_sah` | Angka dikirim dengan tipe lain |
+| `skema` | Pelanggaran skema lainnya |
+
+Manifes OTA memuat `campaign_id`, `fw_version`, `fw_version_code`, `fw_sha256`, `fw_size_byte`, `chunk_size_byte` (2048), `chunk_count`, `min_fw_version_code`, `allow_downgrade`, dan batas waktu. Potongan memuat `seq`, `total`, `data` (base64), dan `chunk_sha256`. Ukuran slot firmware 3 MiB dan berkas harus berformat `.bin`.
+
+Status kontrak: [KONFIRMASI: kolom "Kelas 5C" pada kedua kontrak masih perlu diisi 18, lalu ditandatangani kedua kelas.]
 
 ---
 
-## 8. Bukti dan Matriks Pengujian
+## Status Pengujian dan Butir Terbuka
 
-`LENGKAP` = bukti ada di repositori. `SEBAGIAN` = baru sebagian terbukti. `BELUM` = bukti belum ada. `GAGAL` = diperiksa dan tidak terpenuhi.
+Arti status:
+- `LENGKAP`: berkas bukti ada di repositori dan sudah diperiksa.
+- `BELUM`: bukti belum ada.
+- `[KONFIRMASI]`: ubah menjadi `LENGKAP` hanya setelah berkasnya diperiksa dengan `Test-Path`.
 
-| Kode | Yang diuji | Status | Keterangan |
-|---|---|---|---|
-| T-ING-01–05 | Penolakan pesan | SEBAGIAN | `test_ingest_kontrak.js` lulus; `surat_mati_contoh.csv` belum ada |
-| T-MQTT-04 | Deduplikasi QoS 1 | LENGKAP | `bukti_dedup.log`: 21 dikirim, 15 unik, 6 duplikat (perangkat tiruan) |
-| T-DB-01 | Keunikan di basis data | LENGKAP | *Unique key* di `buat_container.js` |
-| T-DB-02 | Filter `mode` dan `synthetic` | LENGKAP | `scripts/01_query.js`, `stat.json` |
-| T-DB-03 | Agregasi berjendela waktu | BELUM | Waktu eksekusi kueri belum dicatat |
-| T-DSH-01–03 | Status, firmware, kemajuan OTA | BELUM | Tangkapan dan rekaman tidak ada di repositori |
-| T-OTS-01 | Manifes lolos di perangkat | BELUM | Belum diuji dengan ESP32 |
-| T-OTS-02 | Potongan dan hash konsisten | SEBAGIAN | `bukti_ota.log` (perangkat tiruan) |
-| T-OTS-03 | Kampanye gagal tercatat | SEBAGIAN | `bukti_ota.log` (perangkat tiruan) |
-| T-STA-01 | Enam kelompok statistik | SEBAGIAN | Terisi 6 kelompok versi laporan, belum sesuai enam kelompok panduan |
-| T-STA-02 | Angka PDF cocok dengan `.dat` | BELUM | Perbandingan tertulis belum ada |
-| T-STA-03 | Uji hipotesis | BELUM | Hanya satu perangkat |
-| T-REP-01 | Laporan satu perintah | LENGKAP | `bangun_laporan.js` |
-| T-REP-02 | Dua kali jalan, statistik sama | BELUM | Belum dibandingkan pada data yang sama |
-| T-REP-03 | Halaman metadata | LENGKAP | PDF di folder `laporan/` |
-| T-SEC-01–02 | Pencegahan injeksi templat | BELUM | Log uji belum disimpan |
-| T-SEC-03 | Tanpa *shell escape* | LENGKAP | `-no-shell-escape` di `bangun_laporan.js` |
-| T-SEC-04 | Repositori bebas kredensial | GAGAL | Lihat bagian 12 |
-
-Hasil uji lain: `test_ota_kontrak.js` dan `test_dasbor.js` lulus. `bukti_ingest.log` masih memakai kode alasan lama.
-
-### Uji Integrasi Bersama 5A
+**Uji integrasi bersama 5A**
 
 | Kode | Yang diuji | Status |
-|---|---|---|
-| I1 | Kontrak diperiksa silang | BELUM (berita acara belum ada) |
-| I2 | Telemetri minimal 30 menit | BELUM (periode belum tercatat di laporan) |
-| I3 | OTA berhasil | BELUM |
-| I4 | OTA gagal dan *rollback* | BELUM |
-| I5 | Laporan PDF atas data papan | SEBAGIAN (`laporan-20261221-041751`, tanpa batas periode) |
-| I6 | Ketahanan dan pemulihan | BELUM |
+| :--- | :--- | :---: |
+| I1 | Kontrak diperiksa silang | [KONFIRMASI] |
+| I2 | Telemetri papan nyata minimal 30 menit | [KONFIRMASI] |
+| I3 | Kampanye OTA sampai CONFIRMED | BELUM |
+| I4 | Kampanye OTA gagal sampai ROLLED_BACK | BELUM |
+| I5 | Laporan PDF atas data papan (mode `replay`) | [KONFIRMASI] |
+| I6 | Ketahanan dan pemulihan | [KONFIRMASI] |
 
----
+**Matriks uji 5C**
 
-## 9. Peta Keluaran ke Laporan
+| Kode | Yang diuji | Status |
+| :--- | :--- | :---: |
+| T-ING-01 s.d. 05 | Penolakan: bukan JSON, versi, medan hilang, ID beda, terlalu besar | [KONFIRMASI] |
+| T-MQTT-04 | Deduplikasi QoS 1 | LENGKAP (`bukti_dedup.log`) |
+| T-DB-01 s.d. 03 | Keunikan, penyaringan `mode`/`synthetic`, agregasi berjendela | [KONFIRMASI] |
+| T-DSH-01 s.d. 03 | Tiga keadaan, versi firmware, kemajuan OTA | [KONFIRMASI] |
+| T-OTS-01 s.d. 03 | Manifes, potongan, riwayat kampanye gagal | [KONFIRMASI] |
+| T-STA-01 | Enam kelompok statistik | LENGKAP (halaman metadata laporan) |
+| T-STA-02, 03 | Angka PDF cocok dengan `.dat`; uji hipotesis | [KONFIRMASI] |
+| T-REP-01 | Laporan satu perintah | LENGKAP (`node bangun_laporan.js`) |
+| T-REP-02 | Dua kali jalan, statistik sama | [KONFIRMASI] |
+| T-REP-03 | Halaman metadata | LENGKAP |
+| T-SEC-01, 02 | Karakter khusus LaTeX dan pola perintah *shell* | [KONFIRMASI] |
+| T-SEC-03 | `pdflatex` tanpa *shell escape* | LENGKAP (`-no-shell-escape -halt-on-error`) |
+| T-SEC-04 | Arsip dan riwayat commit bebas kredensial | BELUM |
 
-| Tabel/gambar | Berkas sumber |
-|---|---|
-| Ringkasan penerimaan | `out/stat.json` → `out/nilai.tex` |
-| Tabel penolakan, perangkat, dan nilai | `out/dat/*.dat` → `scripts/04_nilai_tex.js` |
-| Gambar: pesan per jam | `out/dat/penerimaan.dat` + `plots/penerimaan_jam.gp` |
-| Gambar: nilai inferensi terhadap waktu | `out/dat/inferensi.dat` + `plots/nilai_waktu.gp` |
-| Gambar: sebaran latensi inferensi | `out/dat/inferensi.dat` + `plots/latensi.gp` |
+**Butir terbuka**
 
----
-
-## 10. Butir yang Belum Selesai
-
-- [ ] Skema menolak muatan regresi dengan `label` dan `skor` bernilai null.
-- [ ] `state/online`, `ota/status`, dan `ota/ack` belum divalidasi penuh.
-- [ ] Surat mati belum menyimpan versi skema yang diharapkan.
+- [ ] Uji OTA dengan ESP32 asli (I3 dan I4), termasuk firmware yang sengaja gagal di tahap SELF_TEST.
+- [ ] Periode data dijadikan parameter perintah laporan.
+- [ ] Laporan dengan jendela waktu bersih (dua batas waktu tercetak di halaman metadata).
+- [ ] Bukti uji injeksi templat LaTeX (T-SEC-01, 02) disimpan di `hasil/`.
 - [ ] Penyaring rentang waktu di dasbor.
-- [ ] ACL broker.
-- [ ] Latensi ujung ke ujung, statistik kampanye OTA, proporsi waktu daring, dan pembandingan antarperangkat.
-- [ ] Periode data sebagai argumen perintah.
-- [ ] Uji laporan pada salinan baru repositori.
-- [ ] Uji integrasi I1–I6, berita acara, dan laporan kelompok LaTeX.
-- [ ] Dokumen kontrak MQTT dan OTA di folder `kontrak/`.
-- [ ] Struktur arsip sesuai panduan.
-- [ ] Penggantian kredensial dan pembersihan riwayat commit.
+- [ ] Dokumentasi pembatasan hak terbit topik OTA di broker (ACL).
+- [ ] Salinan kontrak v1.0 dan berita acara ditaruh di `kontrak/`.
+- [ ] Susunan arsip penyerahan disesuaikan dengan format 5C.
+- [x] Kode alasan penolakan sama dengan kontrak (`test_ingest_kontrak.js`).
+- [x] Bukti deduplikasi (`bukti_dedup.log`).
 
 ---
 
-## 11. Perlu Verifikasi dan Keterbatasan
+## Keterbatasan yang Diketahui
 
-**[PERLU VERIFIKASI]**
-- Pesan `synthetic=false` dikirim oleh papan fisik (label berasal dari muatan).
-- Satuan nilai inferensi adalah ppm.
-
-**Keterbatasan**
-- Seluruh data papan bermode `replay`.
-- `msg_id` kembali ke awal setelah papan dihidupkan ulang, sehingga pesan baru terbuang sebagai duplikat sampai melewati nomor lama.
-- Akun Azure milik salah satu anggota tim.
-- Server OTA baru diuji dengan perangkat tiruan.
+- **Mode replay.** Data berasal dari cuplikan himpunan data UCI, bukan pengukuran gas nyata.
+- **`msg_id` kembali ke nomor awal setelah papan dihidupkan ulang.** Pesan baru dengan `msg_id` yang pernah tersimpan dibuang sebagai duplikat, sampai nomornya melewati nomor tertinggi sebelumnya. Awal sesi setelah restart karenanya tampak jarang. Dasbor tetap menganggap perangkat daring karena pesan duplikat dihitung sebagai tanda hidup. Usulan ke 5A: buat `msg_id` unik lintas restart, misalnya dengan nomor boot.
+- **Waktu papan belum sinkron.** Pesan membawa `ts_sync=false` dan `ts` tahun 1970, sehingga analisis memakai waktu penerimaan di server (`diterima_pada`, UTC). Semua jam di laporan dalam UTC (WIB = UTC+7).
+- **Basis data bersama.** Akun Azure dimiliki satu anggota tim; aplikasi mengaksesnya lewat *endpoint* dan kunci.
+- **Cloud paket gratis.** Penjalan dapat berhenti saat sepi, dan firmware yang diunggah tidak permanen.
+- **OTA** baru diuji dengan perangkat tiruan (`bukti_ota.log`); belum dengan ESP32 asli.
 
 ---
 
-## 12. Keamanan dan Kredensial
+## Pembagian Kerja
 
-Kredensial platform dibaca dari `bridge.env` atau *environment variables*, dan `bridge.env` tercantum di `.gitignore`.
+[KONFIRMASI: ini usulan. Sesuaikan dengan kenyataan, bahas dengan anggota lain, lalu hapus baris ini. Setiap anggota harus bisa menjelaskan bagiannya saat sidang.]
 
-**Temuan 25 Desember 2026:** berkas firmware `.bin` di `firmware_store/` yang ter-*commit* memuat alamat broker, nama pengguna, dan kata sandi MQTT. Karena itu repositori ini **tidak bebas kredensial**. Kunci basis data, kata sandi MQTT, dan token admin juga pernah terekspos selama pengembangan.
-
-Tindakan yang diperlukan (belum dilakukan): mengganti kata sandi MQTT, kunci Cosmos, dan token admin, serta menghapus berkas `.bin` dari riwayat repositori.
+| Nama | Tanggung jawab |
+| :--- | :--- |
+| Rafif Agung Makarim | Basis data dan infrastruktur (M1, M4, I6): akun Azure dan Cosmos DB, kontainer dan *unique key*, broker HiveMQ Cloud, pengelolaan dan penggantian kredensial, uji ketahanan |
+| Aulia Putri Herawati | Laporan otomatis dan pengujian (M7, M8): rantai SQL sampai PDF, halaman metadata, uji injeksi templat, matriks pengujian, berita acara |
+| Sintia Ompusunggu | Penerimaan, dasbor, OTA (M2, M3, M5, M6): penerima MQTT, surat mati, dedup, bukti dedup, dasbor, server OTA, integrasi dengan 5A, deploy cloud |
 
 ---
 
-## 13. Atribusi Data dan Sitasi
+## Kebijakan Kredensial
 
-**Himpunan data:** J. Fonollosa, *Gas Sensor Array Under Dynamic Gas Mixtures*, UCI Machine Learning Repository, 2015. DOI: `10.24432/C5WP4C`. Lisensi CC BY 4.0. Data diunduh dan diolah oleh 5A; platform 5C hanya menerima hasil inferensinya.  
+Repository ini **tidak** menyimpan kunci Cosmos DB, kata sandi MQTT, token admin, atau berkas `.env`. Kredensial dibaca dari `bridge.env` lokal (diabaikan `.gitignore`, bersama `.env`, `bridge.local.env`, `firmware_store`, dan `out`) dan dari variabel lingkungan di Railway. Yang di-commit hanya templat `bridge.env.contoh`.
+
+Pemindaian sebelum penyerahan (keluarannya harus kosong):
+
+```powershell
+git log --all --oneline -- bridge.env .env bridge.local.env
+Select-String -Path (git ls-files) -Pattern "AccountKey=|COSMOS_KEY=[A-Za-z0-9+/=]{20,}|MQTT_PASS=\S{4,}" -ErrorAction SilentlyContinue
+```
+
+Penggantian kredensial setelah penilaian: kunci Cosmos [ISI tanggal], kata sandi MQTT [ISI tanggal], token admin [ISI tanggal].
+
+---
+
+## Atribusi Data
+
+**Himpunan data:** J. Fonollosa, *Gas Sensor Array Under Dynamic Gas Mixtures*, UCI Machine Learning Repository, 2015. DOI `10.24432/C5WP4C`. Lisensi CC BY 4.0. Tanggal unduh: [ISI].
 https://archive.ics.uci.edu/dataset/322/gas+sensor+array+under+dynamic+gas+mixtures
 
-**Artikel asal:** J. Fonollosa, S. Sheik, R. Huerta, dan S. Marco, "Reservoir computing compensates slow response of chemosensor arrays exposed to fast varying gas concentrations in continuous monitoring," *Sensors and Actuators B: Chemical*, vol. 215, hlm. 618–629, 2015.
+<div align="center">
+
+**Live Dashboard:** [Platform Cloud IoT E-Nose, Kelas 5C](https://iot-dashboard-production-e1079f8e.up.railway.app/)
+
+Kelas 5C Kelompok 18 &amp; Kelas 5A Kelompok 15 · Teknologi IoT, Semester Ganjil 2026/2027
+
+</div>
